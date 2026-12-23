@@ -16,3 +16,7 @@ __pycache__
 # Conda env (local only, Streamlit Cloud uses requirements.txt)
 environment.yml
 train.jsonl
+
+# Report (keep only the compiled PDF)
+/report/*
+!/report/*.pdf

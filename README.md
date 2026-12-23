@@ -31,7 +31,7 @@
         │
         ▼
 ┌────────────────────┐
-│  Query Router      │  llama3.2 classifies: on_topic / greeting / off_topic
+│  Query Router      │  openai/gpt-oss-20b classifies: on_topic / greeting / off_topic
 └───────┬────────────┘
         │ on_topic
         ▼
@@ -58,7 +58,7 @@
          │
          ▼
 ┌─────────────────────┐
-│  LLM Generation     │  llama3.2 via Ollama + system prompt + chat history
+│  LLM Generation     │  openai/gpt-oss-120b via Groq + system prompt + chat history
 └────────┬────────────┘
          │
          ▼
@@ -108,7 +108,7 @@ Top-k doc IDs are fetched from SQLite with full text and metadata. Each chunk is
 
 ### 6. Query Router (`RAG/retrieve/query_router.py`)
 
-Before retrieval, every query is classified by llama3.2 into one of three routes:
+Before retrieval, every query is classified by `openai/gpt-oss-20b` (via Groq) into one of three routes:
 
 - `on_topic` → proceed with RAG pipeline
 - `greeting` → return hardcoded Decidr introduction
@@ -116,9 +116,9 @@ Before retrieval, every query is classified by llama3.2 into one of three routes
 
 The router receives the last 4 messages of chat history so it can correctly classify follow-up questions.
 
-### 7. LLM Generation (`RAG/retrieve/llm.py`)
+### 7. LLM Generation (`RAG/retrieve/llm_groq.py`)
 
-The context, system prompt (`RAG/retrieve/prompt.txt`), and last 4 turns of chat history are assembled and sent to llama3.2 via Ollama with streaming enabled. Tokens are yielded as they arrive.
+The context, system prompt (`RAG/retrieve/prompt.txt`), and last 4 turns of chat history are assembled and sent to `openai/gpt-oss-120b` via Groq with streaming enabled. Tokens are yielded as they arrive.
 
 ### 8. Chat Interface (`app.py`)
 
@@ -152,7 +152,8 @@ ToC-AI-Tutor/
 │   │   ├── hybrid_retriever.py     # Dense + sparse retrieval + RRF
 │   │   ├── context_builder.py      # Fetch chunks and format context
 │   │   ├── query_router.py         # LLM-based query classifier
-│   │   ├── llm.py                  # Streaming LLM call via Ollama
+│   │   ├── llm_groq.py             # Streaming LLM call via Groq (openai/gpt-oss-120b)
+│   │   ├── llm.py                  # Legacy streaming LLM call via Ollama
 │   │   └── prompt.txt              # System prompt for Decidr
 │   │
 │   └── stores/
@@ -262,8 +263,8 @@ python main.py
 | Metadata store | SQLite (`sqlite3`) |
 | Sparse index | `rank-bm25` (BM25Okapi) |
 | Rank fusion | Weighted RRF (custom) |
-| Query routing | llama3.2 via Ollama |
-| LLM generation | llama3.2 via Ollama (streaming) |
+| Query routing | `openai/gpt-oss-20b` via Groq |
+| LLM generation | `openai/gpt-oss-120b` via Groq (streaming) |
 | UI | Streamlit |
 
 ---
