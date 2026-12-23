@@ -43,13 +43,14 @@ def route(query: str, chat_history: list = []) -> str:
             {"role": "user", "content": query}
         ],
         temperature=0,
-        max_completion_tokens=5
+        reasoning_effort="low",
+        max_completion_tokens=256
     )
-    decision = response.choices[0].message.content.strip().lower()
+    decision = (response.choices[0].message.content or "").strip().lower()
 
-    if decision.startswith("on_topic"):
-        return "on_topic"
-    elif decision.startswith("greeting"):
+    if decision.startswith("greeting"):
         return "greeting"
-    else:
+    elif decision.startswith("off_topic"):
         return "off_topic"
+    else:
+        return "on_topic"

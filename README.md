@@ -2,6 +2,8 @@
 
 **Decidr** is a Retrieval-Augmented Generation (RAG) chatbot that serves as an AI teaching assistant for **INFO 47546 – Theory of Computation** at Sheridan College. Students can ask questions in natural language and receive accurate, context-grounded answers drawn directly from the course lecture notes.
 
+> **Update:** Originally started with Llama models, but switched to `openai/gpt-oss-120b` (main LLM) and `openai/gpt-oss-20b` (query router) since Groq no longer supports the previous Llama models.
+
 ---
 
 ## System Architecture
