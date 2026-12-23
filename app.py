@@ -1,3 +1,4 @@
+import re
 import sys
 import os
 from pathlib import Path
@@ -77,6 +78,35 @@ SUGGESTIONS = [
     "What is a PDA?",
 ]
 
+
+def normalize_latex(text: str) -> str:
+    """Normalize LaTeX delimiters so Streamlit's KaTeX renderer handles them cleanly."""
+    parts = re.split(r"(```[\s\S]*?```)", text)
+    for i in range(0, len(parts), 2):
+        part = parts[i]
+        # \[ ... \] -> display math $$ ... $$
+        part = re.sub(
+            r"\\\[(.*?)\\\]",
+            lambda m: f"\n$$\n{m.group(1).strip()}\n$$\n",
+            part,
+            flags=re.DOTALL,
+        )
+        # \( ... \) -> inline math $...$
+        part = re.sub(
+            r"\\\((.*?)\\\)",
+            lambda m: f"${m.group(1).strip()}$",
+            part,
+            flags=re.DOTALL,
+        )
+        # Trim spaces immediately inside inline $ ... $ (KaTeX rejects `$ x $`)
+        part = re.sub(
+            r"(?<!\$)\$(?!\$)([^\$\n]+?)(?<!\$)\$(?!\$)",
+            lambda m: f"${m.group(1).strip()}$",
+            part,
+        )
+        parts[i] = part
+    return "".join(parts)
+
 # ----------------------------
 # Session state
 # ----------------------------
@@ -128,12 +158,12 @@ if user_input:
 
         if first:
             tokens.append(first)
-            placeholder.markdown(first + "▌")
+            placeholder.markdown(normalize_latex(first) + "▌")
             for token in generator:
                 tokens.append(token)
-                placeholder.markdown("".join(tokens) + "▌")
+                placeholder.markdown(normalize_latex("".join(tokens)) + "▌")
 
-        answer = "".join(tokens)
+        answer = normalize_latex("".join(tokens))
         placeholder.markdown(answer)
 
     st.session_state.messages.append({"role": "user", "content": user_input})

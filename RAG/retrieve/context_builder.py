@@ -5,6 +5,14 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 METADATA_FILE_PATH = PROJECT_ROOT / "data" / "dense" / "sql" / "docs_metadata.db"
 
+_retriever = None
+
+def get_retriever():
+    global _retriever
+    if _retriever is None:
+        _retriever = HybridRetriever()
+    return _retriever
+
 def format_chunk(chunk, score):
     """
     Return the chunk in the format:
@@ -23,7 +31,7 @@ def format_chunk(chunk, score):
     """
 
 def build_context(query, k = 5, DENSE_TO_SPARSE_RATIO = 0.5):
-    retriever = HybridRetriever()
+    retriever = get_retriever()
     retrieved_docs =  retriever.retrieve(query, k, DENSE_TO_SPARSE_RATIO)
     metadata_store = MetadataStore(METADATA_FILE_PATH)
     output = []
